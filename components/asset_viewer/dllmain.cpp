@@ -43,9 +43,12 @@ BOOL AssetViewerMod_Init()
 	//
 	if (AllocConsole())
 	{
-		freopen("CONOUT$", "w", stdout);
-		freopen("CONOUT$", "w", stderr);
-		freopen("CONIN$", "r", stdin);
+		if (freopen("CONOUT$", "w", stdout) == NULL)
+			return FALSE;
+		if (freopen("CONOUT$", "w", stderr) == NULL)
+			return FALSE;
+		if (freopen("CONIN$", "r", stdin) == NULL)
+			return FALSE;
 	}
 
 #if USE_NSIGHT_FIX
