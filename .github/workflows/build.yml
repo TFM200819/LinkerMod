@@ -1,0 +1,45 @@
+name: Build game_mod (Windows)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build game_mod Release (Win32)
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Build game_mod
+        run: msbuild LinkerMod.sln /t:GameMod\game_mod /p:Configuration=Release /p:Platform=Win32 /m /nologo /verbosity:minimal
+
+      - name: List built outputs
+        run: Get-ChildItem -Path build/Release/* -Include *.dll,*.exe,*.pdb -File | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Upload game_mod binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: game_mod-Win32-Release
+          path: build/Release/game_mod.dll
+          if-no-files-found: error
+
+      - name: Upload debug symbols
+        uses: actions/upload-artifact@v7
+        with:
+          name: game_mod-Win32-Release-Symbols
+          path: build/Release/game_mod.pdb
+          if-no-files-found: warn

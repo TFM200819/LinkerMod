@@ -138,8 +138,8 @@ void Bullet_FireExtended(BulletFireParams *params, WeaponVariantDef *weapVariant
 	{
 		push gameTime
 		push attacker
-		mov esi, weapVariantDef
-		mov edi, params
+		mov edi, weapVariantDef
+		mov esi, params
 		call [dwCall]
 		add esp, 0x8
 	}
